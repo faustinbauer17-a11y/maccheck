@@ -1,0 +1,43 @@
+# Builds MacCheck.dmg on a macOS runner and attaches it to a GitHub Release, so the app can be
+# installed by double-clicking: open the .dmg, drag MacCheck into Applications. No Terminal needed.
+# Runs when a version tag (v0.2.0, ...) is pushed, or by hand from the Actions tab.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v0.2.0)"
+        required: true
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    permissions:
+      contents: write   # only to create the release and upload the .dmg
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests
+        run: swift test
+      - name: Build ad-hoc signed app
+        run: ./scripts/build-app.sh
+      - name: Make disk image
+        run: |
+          mkdir -p dmg
+          cp -R dist/MacCheck.app dmg/
+          ln -s /Applications dmg/Applications
+          cp packaging/HOW-TO-OPEN.txt "dmg/How to open MacCheck.txt"
+          hdiutil create -volname MacCheck -srcfolder dmg -ov -format UDZO dist/MacCheck.dmg
+          shasum -a 256 dist/MacCheck.dmg | tee dist/MacCheck.dmg.sha256
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/MacCheck.dmg dist/MacCheck.dmg.sha256 --clobber
+          else
+            gh release create "$TAG" dist/MacCheck.dmg dist/MacCheck.dmg.sha256 \
+              --title "MacCheck $TAG" --notes-file packaging/RELEASE-NOTES.md
+          fi

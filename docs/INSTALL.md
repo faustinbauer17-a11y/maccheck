@@ -1,6 +1,14 @@
 # Building and installing (no paid Apple Developer membership)
 
-## Option A: build on the MacBook Air itself (simplest and most trustworthy)
+## Easiest: download the disk image (no Terminal)
+
+1. On the Mac, open the repository's **Releases** page on GitHub and download `MacCheck.dmg`.
+2. Open the downloaded file and drag **MacCheck** onto the **Applications** folder shown in the window.
+3. Open MacCheck from Applications. The first time, macOS says it can't verify the developer: click **Done**, then **System Settings → Privacy & Security → Open Anyway** (same steps as in Option B below). After that it opens like any other app.
+
+The disk image is built by the `Release` workflow (`.github/workflows/release.yml`) on a GitHub macOS runner whenever a `v*` tag is pushed. Tests run first, and a SHA-256 checksum is published next to it.
+
+## Option A: build on the MacBook Air itself (most trustworthy)
 
 1. Install Apple's free command-line tools: open Terminal and run `xcode-select --install`. Full Xcode from the App Store also works.
 2. Copy the `maccheck` folder onto the Mac (USB stick, AirDrop, or `git clone` if you've pushed it).
@@ -42,7 +50,7 @@ Notarization and a Developer ID certificate (paid membership) are needed only to
 
 ```powershell
 cd path\to\maccheck
-.\scripts\test-windows.ps1                         # build + 73 unit tests
+.\scripts\test-windows.ps1                         # build + unit tests
 swift-build.exe --product maccheck-cli             # then:
 .\.build\out\Products\Debug-windows-x86_64\maccheck-cli.exe --sample
 ```

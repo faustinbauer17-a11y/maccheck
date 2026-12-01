@@ -1,0 +1,21 @@
+Installing MacCheck
+
+1. Drag MacCheck onto the Applications folder in this window.
+2. Open Applications and double-click MacCheck.
+
+The first time only, macOS says it can't check the app for malicious software.
+That's because MacCheck is a free app that isn't registered with Apple (no paid
+developer account). To allow it:
+
+  a. Click "Done" (not "Move to Bin").
+  b. Open System Settings > Privacy & Security.
+  c. Scroll down and click "Open Anyway" next to the MacCheck message.
+  d. Confirm with your password or Touch ID, then click "Open".
+
+After that it opens normally, like any other app. This allows MacCheck only;
+it doesn't change any other security setting.
+
+What MacCheck does: it only reads information about the Mac (battery, storage,
+memory, heat, network, app crash reports). It sends nothing anywhere and has no
+ads or tracking. The one thing it can change (resetting an app's saved windows)
+always asks you first and goes to the Bin, so it can be undone.
