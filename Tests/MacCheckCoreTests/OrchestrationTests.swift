@@ -74,7 +74,7 @@ final class OrchestrationTests: XCTestCase {
         }
         XCTAssertEqual(box.events.count, DiagnosticArea.allCases.count * 2)
         XCTAssertEqual(box.events.first, "start:hardware")
-        XCTAssertEqual(box.events.last, "end:storage")
+        XCTAssertEqual(box.events.last, "end:security")
     }
 
     func testSingleAreaScan() async {
