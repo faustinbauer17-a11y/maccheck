@@ -30,6 +30,9 @@ macOS version tested: ______  Model: ______  Date: ______
 | Network probes off in Settings → shown as unavailable, no traffic (check with Little Snitch/LuLu if available) | n/a | [ ] |
 | Storage: free space matches Settings → General → Storage (within purgeable differences) | n/a | [ ] |
 | SMART: "Verified" or honest "not available"; text says it's not proof | `diskutil info /` | [ ] |
+| Security: Gatekeeper/SIP/FileVault/firewall match the system | `spctl --status`, `csrutil status`, `fdesetup status`, System Settings → Network → Firewall | [ ] |
+| Security: XProtect version/date shown; startup item count matches the three LaunchAgents/LaunchDaemons folders | `ls ~/Library/LaunchAgents /Library/LaunchAgents /Library/LaunchDaemons` | [ ] |
+| Security: no false "broken signature" on normal apps; check finishes inside its time limit | n/a | [ ] |
 | Scan finishes in under ~20 s; Cancel works mid-scan | n/a | [ ] |
 
 ## 3. App Doctor

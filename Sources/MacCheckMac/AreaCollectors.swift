@@ -6,7 +6,7 @@ import Metal
 import Network
 import MacCheckCore
 
-// Native collectors for the six areas. Read-only. Every value is either read from a documented
+// Native collectors for the diagnostic areas (Security lives in SecurityCollector.swift). Read-only. Every value is either read from a documented
 // interface or returned as `.unavailable(reason:)` — nothing is guessed.
 //
 // STATUS: written on Windows, NOT yet compiled or run on a Mac. See docs/MAC-TEST-CHECKLIST.md.
@@ -460,6 +460,7 @@ public enum MacPlatform {
             thermals: Collector(name: "ProcessInfo thermals") { _ in ThermalCollector.collect() },
             network: Collector(name: "Network.framework") { opts in await NetworkCollector.collect(opts) },
             storage: Collector(name: "FileManager/diskutil storage") { _ in StorageCollector.collect() },
+            security: Collector(name: "Security status, launchd items, code signatures") { _ in SecurityCollector.collect() },
             isSample: false)
     }
 }

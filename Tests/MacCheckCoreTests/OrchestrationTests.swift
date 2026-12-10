@@ -3,7 +3,7 @@ import XCTest
 
 final class OrchestrationTests: XCTestCase {
 
-    func testSampleScanCoversAllSixAreasAndIsLabelledSample() async {
+    func testSampleScanCoversAllAreasAndIsLabelledSample() async {
         let orchestrator = ScanOrchestrator(collectors: SampleData.collectors(delaySeconds: 0))
         let report = await orchestrator.run()
         XCTAssertEqual(Set(report.results.compactMap(\.area)), Set(DiagnosticArea.allCases))
@@ -19,7 +19,7 @@ final class OrchestrationTests: XCTestCase {
         set.network = Fake.failing("No route", as: NetworkSnapshot.self)
         set.isSample = false
         let report = await ScanOrchestrator(collectors: set).run()
-        XCTAssertEqual(report.results.count, 6)
+        XCTAssertEqual(report.results.count, DiagnosticArea.allCases.count)
         let net = report.result(for: .network)
         XCTAssertEqual(net?.status, .failed)
         XCTAssertEqual(net?.errorDescription, "No route")
@@ -56,7 +56,7 @@ final class OrchestrationTests: XCTestCase {
         task.cancel()
         let report = await task.value
         XCTAssertTrue(report.wasCancelled)
-        XCTAssertEqual(report.results.count, 6)
+        XCTAssertEqual(report.results.count, DiagnosticArea.allCases.count)
         XCTAssertEqual(report.result(for: .hardware)?.status, .info)
         XCTAssertEqual(report.result(for: .battery)?.status, .skipped)
         XCTAssertEqual(report.result(for: .storage)?.status, .skipped)
@@ -72,7 +72,7 @@ final class OrchestrationTests: XCTestCase {
             case let .finished(r, _, _): box.events.append("end:\(r.id)")
             }
         }
-        XCTAssertEqual(box.events.count, 12)
+        XCTAssertEqual(box.events.count, DiagnosticArea.allCases.count * 2)
         XCTAssertEqual(box.events.first, "start:hardware")
         XCTAssertEqual(box.events.last, "end:storage")
     }

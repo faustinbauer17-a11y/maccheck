@@ -7,7 +7,7 @@
 * No Wi-Fi network names, passwords, keychain items or other credentials.
 * No command-line arguments of other processes (they can contain secrets). Only process names are read.
 * No deleting files, clearing caches, quitting processes, changing login items, or touching Gatekeeper, SIP, quarantine flags or other security settings.
-* No arbitrary shell commands. Two Apple tools run with fixed arguments, a timeout and an output cap: `diskutil info -plist /` and `log show --style ndjson --last 30m --predicate 'process == "<validated name>" AND (messageType == error OR messageType == fault)'`.
+* No arbitrary shell commands. These Apple tools run with fixed arguments, a timeout and an output cap: `spctl --status`, `csrutil status`, `fdesetup status` and `socketfilterfw --getglobalstate` (status queries only, for the Security check), `diskutil info -plist /` and `log show --style ndjson --last 30m --predicate 'process == "<validated name>" AND (messageType == error OR messageType == fault)'`.
 
 ## Permissions
 
@@ -24,6 +24,7 @@
 * **Other volume names** (e.g. "Anna's Backup") are shown as "Other volume 1" unless identifiers are on.
 * **Redaction** (`Redactor`) runs on log excerpts, crash-report hints and every exported report. It hides home-folder user names (`/Users/<user>`), the account name, full name and computer name, emails, IPv4/IPv6 and MAC addresses, UUIDs, labelled serials and crash-reporter keys, `password=`/`token=`/`api_key=`/`Authorization:` values and Bearer tokens, URL query strings, `*.local` host names, and long hex or base64-looking tokens. It is pattern-based, so the review step exists to catch what it misses.
 * **Log excerpts** are shown in App Doctor but are excluded from exports by default.
+* **Security check:** reads launch agent/daemon settings files in `~/Library/LaunchAgents`, `/Library/LaunchAgents` and `/Library/LaunchDaemons`, the code signatures of the programs they start and of apps in `/Applications` and `~/Applications` (signature only, never the app's data), and XProtect's version files. Paths are shown with the home folder as `~`. Nothing is uploaded, unloaded, quarantined or deleted.
 * **Crash reports** are reduced to summary fields (date, kind, version, exception, termination reason, one hint line). Backtraces and binary lists aren't kept.
 
 ## History

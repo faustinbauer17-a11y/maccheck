@@ -74,6 +74,28 @@ public enum SampleData {
         smartStatus: .value("Verified", source: src),
         isSolidState: .value(true, source: src))
 
+    public static let security = SecuritySnapshot(
+        gatekeeperEnabled: .value(true, source: src),
+        sipEnabled: .value(true, source: src),
+        fileVaultOn: .value(true, source: src),
+        firewallOn: .value(false, source: src),
+        xprotectVersion: .value("5300", source: src),
+        xprotectUpdated: .value(Date().addingTimeInterval(-9 * 86_400), source: src),
+        remediatorVersion: .value("152", source: src),
+        securityResponsesSetting: .value(nil, source: src),
+        startupItems: .value([
+            StartupItem(label: "com.example.updater", plistPath: "/Library/LaunchAgents/com.example.updater.plist", scope: .globalAgent,
+                        programPath: "/Applications/Example.app/Contents/MacOS/Updater", programExists: true,
+                        signature: .value(.valid(notarized: nil, teamIdentifier: "EXAMPLE123", isAppleSigned: false), source: src)),
+            StartupItem(label: "com.example.old-helper", plistPath: "~/Library/LaunchAgents/com.example.old-helper.plist", scope: .userAgent,
+                        programPath: "/Applications/Removed.app/Contents/MacOS/Helper", programExists: false,
+                        signature: .unavailable(reason: "Program not found.")),
+        ], source: src),
+        apps: .value(AppSignatureScan(apps: (1...24).map {
+            AppSignatureEntry(name: "Sample App \($0)", path: "/Applications/Sample App \($0).app",
+                              signature: .value(.valid(notarized: nil, teamIdentifier: "EXAMPLE123", isAppleSigned: false), source: src))
+        }), source: src))
+
     /// Sample collectors with a small artificial delay so progress UI can be exercised.
     public static func collectors(delaySeconds: Double = 0.25) -> CollectorSet {
         CollectorSet(
@@ -83,6 +105,7 @@ public enum SampleData {
             thermals: Fake.returning(thermals, name: "Sample thermals", delay: delaySeconds),
             network: Fake.returning(network, name: "Sample network", delay: delaySeconds * 2),
             storage: Fake.returning(storage, name: "Sample storage", delay: delaySeconds),
+            security: Fake.returning(security, name: "Sample security", delay: delaySeconds * 2),
             isSample: true)
     }
 }

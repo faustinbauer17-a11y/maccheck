@@ -22,6 +22,7 @@ struct SidebarEntry: Identifiable {
                 SidebarEntry(item: .area(.thermals), title: "Thermal State", symbol: "thermometer.medium"),
                 SidebarEntry(item: .area(.network), title: "Network Interface", symbol: "network"),
                 SidebarEntry(item: .area(.storage), title: "Storage & Drive", symbol: "internaldrive"),
+                SidebarEntry(item: .area(.security), title: "Security & Malware", symbol: "shield.lefthalf.filled"),
             ]
         case .tools:
             return [

@@ -65,17 +65,26 @@ enum BoundedTool {
     enum Tool: String {
         case diskutil = "/usr/sbin/diskutil"
         case log = "/usr/bin/log"
+        // Read-only status queries used by the Security check (fixed arguments only).
+        case spctl = "/usr/sbin/spctl"
+        case csrutil = "/usr/bin/csrutil"
+        case fdesetup = "/usr/bin/fdesetup"
+        case socketfilterfw = "/usr/libexec/ApplicationFirewall/socketfilterfw"
     }
 
     struct Failure: Error, CustomStringConvertible { var description: String }
 
-    static func run(_ tool: Tool, _ arguments: [String], timeout: TimeInterval, maxOutputBytes: Int = 2 * 1024 * 1024) throws -> Data {
+    /// - Parameters:
+    ///   - acceptAnyExit: some status tools report "off" with a non-zero exit code (e.g. `spctl --status`).
+    ///   - includeStderr: some status tools print their answer on stderr.
+    static func run(_ tool: Tool, _ arguments: [String], timeout: TimeInterval, maxOutputBytes: Int = 2 * 1024 * 1024,
+                    acceptAnyExit: Bool = false, includeStderr: Bool = false) throws -> Data {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: tool.rawValue)
         process.arguments = arguments
         let out = Pipe()
         process.standardOutput = out
-        process.standardError = FileHandle.nullDevice
+        process.standardError = includeStderr ? out : FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
 
         let collected = LockedData()
@@ -94,7 +103,7 @@ enum BoundedTool {
         }
         out.fileHandleForReading.readabilityHandler = nil
         if let rest = try? out.fileHandleForReading.readToEnd() { collected.append(rest, cap: maxOutputBytes) }
-        guard process.terminationStatus == 0 else {
+        guard acceptAnyExit || process.terminationStatus == 0 else {
             throw Failure(description: "\(URL(fileURLWithPath: tool.rawValue).lastPathComponent) exited with status \(process.terminationStatus)")
         }
         return collected.data

@@ -36,7 +36,7 @@ extension DeviceSummary {
 }
 
 public enum StandardChecks {
-    /// The six area checks, in display order.
+    /// The area checks, in display order.
     public static func make(_ c: CollectorSet) -> [DiagnosticCheck] {
         let sample = c.isSample
         return [
@@ -66,6 +66,10 @@ public enum StandardChecks {
                 let started = Date()
                 return CheckOutcome(result: Interpret.storage(try await c.storage.collect(opts), options: opts,
                                                               started: started, isSample: sample))
+            },
+            DiagnosticCheck(id: "security", area: .security, title: "Checking security and startup items") { opts in
+                let started = Date()
+                return CheckOutcome(result: Interpret.security(try await c.security.collect(opts), started: started, isSample: sample))
             },
         ]
     }
@@ -141,7 +145,7 @@ public struct ScanOrchestrator: Sendable {
 }
 
 public enum MacCheckInfo {
-    public static let version = "0.2.0"
-    public static let build = "2"
+    public static let version = "0.3.0"
+    public static let build = "3"
     public static let name = "MacCheck"
 }

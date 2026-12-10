@@ -68,18 +68,21 @@ public struct CollectorSet: Sendable {
     public var thermals: Collector<ThermalSnapshot>
     public var network: Collector<NetworkSnapshot>
     public var storage: Collector<StorageSnapshot>
+    public var security: Collector<SecuritySnapshot>
     /// True for sample/fake data. Propagated to every report.
     public var isSample: Bool
 
     public init(battery: Collector<BatterySnapshot>, hardware: Collector<HardwareSnapshot>,
                 performance: Collector<PerformanceSnapshot>, thermals: Collector<ThermalSnapshot>,
-                network: Collector<NetworkSnapshot>, storage: Collector<StorageSnapshot>, isSample: Bool) {
+                network: Collector<NetworkSnapshot>, storage: Collector<StorageSnapshot>,
+                security: Collector<SecuritySnapshot>, isSample: Bool) {
         self.battery = battery
         self.hardware = hardware
         self.performance = performance
         self.thermals = thermals
         self.network = network
         self.storage = storage
+        self.security = security
         self.isSample = isSample
     }
 }

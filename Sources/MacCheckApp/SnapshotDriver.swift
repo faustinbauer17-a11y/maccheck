@@ -32,7 +32,7 @@ enum SnapshotDriver {
         await waitUntil(20) { model.scanState == .finished || model.scanState == .cancelled }
         await shot("03-check-computer-result")
 
-        for area in [DiagnosticArea.battery, .thermals, .storage] {
+        for area in [DiagnosticArea.battery, .thermals, .storage, .security] {
             model.selection = .area(area)
             await shot("04-test-\(area.rawValue)")
         }

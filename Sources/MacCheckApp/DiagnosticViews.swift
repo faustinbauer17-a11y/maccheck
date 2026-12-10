@@ -12,7 +12,7 @@ struct ScanView: View {
             VStack(alignment: .leading, spacing: Theme.s6) {
                 HStack {
                     SectionTitle(title: "Check Computer",
-                                 subtitle: "Six read-only tests, each limited in time. Nothing on your Mac is changed.")
+                                 subtitle: "Seven read-only tests, each limited in time. Nothing on your Mac is changed.")
                     Spacer()
                     switch model.scanState {
                     case .running:

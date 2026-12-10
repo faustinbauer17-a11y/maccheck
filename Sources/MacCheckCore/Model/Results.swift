@@ -2,9 +2,9 @@ import Foundation
 
 // MARK: - Areas
 
-/// The six whole-system diagnostic areas.
+/// The whole-system diagnostic areas.
 public enum DiagnosticArea: String, Codable, CaseIterable, Sendable, Identifiable {
-    case battery, hardware, performance, thermals, network, storage
+    case battery, hardware, performance, thermals, network, storage, security
 
     public var id: String { rawValue }
 
@@ -16,6 +16,7 @@ public enum DiagnosticArea: String, Codable, CaseIterable, Sendable, Identifiabl
         case .thermals: return "Thermals"
         case .network: return "Network"
         case .storage: return "Storage"
+        case .security: return "Security & Malware"
         }
     }
 
@@ -28,6 +29,7 @@ public enum DiagnosticArea: String, Codable, CaseIterable, Sendable, Identifiabl
         case .thermals: return "thermometer.medium"
         case .network: return "network"
         case .storage: return "internaldrive"
+        case .security: return "shield.lefthalf.filled"
         }
     }
 
@@ -39,6 +41,7 @@ public enum DiagnosticArea: String, Codable, CaseIterable, Sendable, Identifiabl
         case .thermals: return "Thermal pressure reported by macOS."
         case .network: return "Connection, DNS and reachability of test endpoints."
         case .storage: return "Free space, volumes and drive self-reported status."
+        case .security: return "Built-in malware protection, startup items and app signatures."
         }
     }
 }
