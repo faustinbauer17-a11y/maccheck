@@ -16,6 +16,7 @@ After that it opens normally, like any other app. This allows MacCheck only;
 it doesn't change any other security setting.
 
 What MacCheck does: it only reads information about the Mac (battery, storage,
-memory, heat, network, app crash reports). It sends nothing anywhere and has no
+memory, heat, network, app crash reports, and whether macOS's built-in
+malware protection is on and anything suspicious starts automatically). It sends nothing anywhere and has no
 ads or tracking. The one thing it can change (resetting an app's saved windows)
 always asks you first and goes to the Bin, so it can be undone.
