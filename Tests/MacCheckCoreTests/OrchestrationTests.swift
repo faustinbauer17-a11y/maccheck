@@ -82,6 +82,21 @@ final class OrchestrationTests: XCTestCase {
         XCTAssertEqual(report.results.map(\.id), ["storage"])
     }
 
+    func testSingleAreaResultIsAddedToAnOlderReportThatLacksTheArea() async {
+        // A full report saved by 0.2.0 has no Security result.
+        var old = await ScanOrchestrator(collectors: SampleData.collectors(delaySeconds: 0)).run()
+        old.results.removeAll { $0.area == .security }
+        XCTAssertNil(old.result(for: .security))
+        let single = await ScanOrchestrator(collectors: SampleData.collectors(delaySeconds: 0), areas: [.security]).run(kind: .singleArea)
+        let merged = old.merging(single)
+        XCTAssertNotNil(merged.result(for: .security), "the new area must not be dropped")
+        XCTAssertEqual(merged.results.count, DiagnosticArea.allCases.count)
+        // An area that is already there is replaced, not duplicated.
+        let again = merged.merging(single)
+        XCTAssertEqual(again.results.filter { $0.area == .security }.count, 1)
+        XCTAssertEqual(again.result(for: .security)?.id, single.results.first?.id)
+    }
+
     func testOptionsAreClamped() {
         let o = CollectionOptions(sampleWindowSeconds: 100, perCheckTimeoutSeconds: 0)
         XCTAssertEqual(o.sampleWindowSeconds, 5)

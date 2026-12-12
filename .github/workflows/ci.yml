@@ -35,6 +35,8 @@ jobs:
         run: |
           swift run maccheck-cli --sample --format text | head -40
           swift run maccheck-cli --no-network --format markdown | tee live-report.md
+          # Public summary of the live scan (logs need a sign-in; the run summary doesn't). Redacted, runner VM only.
+          { echo "## Live scan on the macOS runner (VM, redacted)"; cat live-report.md; } >> "$GITHUB_STEP_SUMMARY"
       - name: Build ad-hoc signed app
         run: ./scripts/build-app.sh --zip
       - uses: actions/upload-artifact@v4

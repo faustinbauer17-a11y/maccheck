@@ -149,8 +149,16 @@ final class AppModel {
         includeIdentifiers = snapshotDirectory != nil ? false : UserDefaults.standard.bool(forKey: "includeIdentifiers")
         networkProbesEnabled = UserDefaults.standard.object(forKey: "networkProbes") as? Bool ?? true
         loadHistory()
-        if let latest = history.first(where: { $0.kind == .full && $0.isSampleData == (mode == .sample) }) {
-            latestReport = try? store.load(latest.id)
+        if let latest = history.first(where: { $0.kind == .full && $0.isSampleData == (mode == .sample) }),
+           var report = try? store.load(latest.id) {
+            // Single checks run after that full check (oldest first) are put back in, so a result
+            // doesn't disappear on restart.
+            let singles = history.filter { $0.kind == .singleArea && $0.isSampleData == latest.isSampleData && $0.createdAt > latest.createdAt }
+                .sorted { $0.createdAt < $1.createdAt }
+            for entry in singles {
+                if let single = try? store.load(entry.id) { report = report.merging(single) }
+            }
+            latestReport = report
         }
     }
 
@@ -228,12 +236,10 @@ final class AppModel {
         for r in report.results {
             if let i = progress.firstIndex(where: { $0.id == r.id }) { progress[i].state = .done(r.status) }
         }
-        if report.kind == .singleArea, var merged = latestReport {
-            // Update one area inside the latest full report so the dashboard stays coherent.
-            for r in report.results {
-                if let i = merged.results.firstIndex(where: { $0.area == r.area }) { merged.results[i] = r }
-            }
-            latestReport = merged
+        if report.kind == .singleArea, let latest = latestReport {
+            // Put the area into the latest full report so the dashboard stays coherent. Areas the older
+            // report didn't have (e.g. Security, new in 0.3.0) are added, not dropped.
+            latestReport = latest.merging(report)
         } else {
             latestReport = report
         }

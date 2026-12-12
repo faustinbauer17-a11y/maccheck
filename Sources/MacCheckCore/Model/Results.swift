@@ -380,6 +380,21 @@ public struct ScanReport: Codable, Hashable, Sendable, Identifiable {
         return (p, w, u, f)
     }
 
+    /// This report with the results of a later single-area scan put in: replaces an area that is already
+    /// there, and adds one that isn't (e.g. a report saved by an older version that had fewer areas).
+    public func merging(_ single: ScanReport) -> ScanReport {
+        var merged = self
+        for r in single.results {
+            if let i = merged.results.firstIndex(where: { $0.area != nil && $0.area == r.area }) {
+                merged.results[i] = r
+            } else {
+                merged.results.append(r)
+            }
+        }
+        if merged.device == nil { merged.device = single.device }
+        return merged
+    }
+
     /// Copy with unique identifiers removed everywhere.
     public func withoutSensitiveData() -> ScanReport {
         var copy = self

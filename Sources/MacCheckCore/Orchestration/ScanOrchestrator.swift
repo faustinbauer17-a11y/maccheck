@@ -145,7 +145,7 @@ public struct ScanOrchestrator: Sendable {
 }
 
 public enum MacCheckInfo {
-    public static let version = "0.3.0"
-    public static let build = "3"
+    public static let version = "0.3.1"
+    public static let build = "4"
     public static let name = "MacCheck"
 }
